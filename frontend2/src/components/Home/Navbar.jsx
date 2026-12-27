@@ -203,8 +203,8 @@ export default function Navbar() {
               <a href="#top" className="-m-1.5 p-1.5">
                 <span className="sr-only">Your Company</span>
                 <img
-                  alt="Logo"
-                  src="https://tailwindui.com/plus/img/logos/mark.svg?color=indigo&shade=600"
+                  alt="Buzz_Talk Logo"
+                  src={imageSrl}
                   className="h-8 w-auto"
                 />
               </a>

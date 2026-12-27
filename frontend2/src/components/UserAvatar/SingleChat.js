@@ -236,9 +236,10 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             justifyContent="flex-end"
             p={3}
             bg="#E8E8E8"
-            w="98%"
+            w="100%"
             mt={2}
-            height="calc(100vh - 120px)"
+            flex="1"
+            minH={0}
             borderRadius="lg"
             overflow="hidden"
           >

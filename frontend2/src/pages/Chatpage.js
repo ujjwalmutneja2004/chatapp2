@@ -14,7 +14,7 @@ const Chatpage = () => {
 
 
   return (
-    <Box position="fixed" inset={0} width="100vw" height="100vh" display="flex" flexDirection="column" overflow="hidden">
+    <Box position="fixed" inset={0} width="100vw" height="100vh" sx={{ height: "100dvh" }} display="flex" flexDirection="column" overflow="hidden">
       {user && <SideDrawer />}
       <Box
         position="relative"
