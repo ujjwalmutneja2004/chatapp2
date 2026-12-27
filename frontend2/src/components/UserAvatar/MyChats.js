@@ -210,28 +210,34 @@ const MyChats = ({ fetchAgain }) => {
       p={3}
       bg="white"
       w={{ base: "100%", md: "31%" }}
+      h="100%"
+      overflow="hidden"
       borderRadius="lg"
       borderWidth="1px"
     >
       {/* Header */}
       <Box
         pb={3}
-        px={3}
-        fontSize={{ base: "28px", md: "30px" }}
+        px={{ base: 2, md: 2, lg: 3 }}
+        fontSize={{ base: "24px", md: "20px", lg: "26px" }}
         fontFamily="Work sans"
         display="flex"
+        flexWrap="wrap"
+        gap={2}
         w="100%"
         justifyContent="space-between"
         alignItems="center"
       >
-        My Chats
+        <Box whiteSpace="nowrap">My Chats</Box>
         <GroupChatModal>
           <Button
             display="flex"
-            fontSize={{ base: "16px", md: "14px", lg: "17px" }}
-            padding={{ base: "10px 16px", md: "8px 12px", lg: "12px 20px" }}
-            width={{ base: "100%", md: "auto" }}
-            rightIcon={<AddIcon />}
+            size="sm"
+            fontSize={{ base: "13px", md: "12px", lg: "14px" }}
+            px={{ base: 3, md: 2.5, lg: 4 }}
+            py={{ base: 4, md: 3, lg: 5 }}
+            flexShrink={0}
+            rightIcon={<AddIcon boxSize={3} />}
           >
             New Group Chat
           </Button>

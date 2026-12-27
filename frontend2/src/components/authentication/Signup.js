@@ -4,6 +4,7 @@ import { useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { useAnimation } from 'framer-motion';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
+import { ChatState } from '../../Context/ChatProvider';
 // import { useHistory } from 'react-router-dom';
 
 
@@ -16,12 +17,15 @@ const Signup = () => {
   const [confirmpassword, setConfirmpassword] = useState('');
   const [pic, setPic] = useState(null); // Updated to null for better state initialization
   const [show, setShow] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   
   const [loading, setLoading] = useState(false);
   const toast = useToast();
   const FormData = require('form-data');
   const history = useHistory();
+  const { setUser } = ChatState();
   const handleClick = () => setShow(!show);
+  const handleConfirmClick = () => setShowConfirm(!showConfirm);
 
   const postDetails = (pics) => {
     setLoading(true);
@@ -122,6 +126,8 @@ const Signup = () => {
         position: "bottom",
       });
       localStorage.setItem('userInfo', JSON.stringify(data));
+      localStorage.setItem('authToken', data.token);
+      setUser(data);
       setLoading(false);
       history.push("/chats")
     }
@@ -159,7 +165,7 @@ const Signup = () => {
           />
           <InputRightElement width="4.5rem">
             <Button h="1.75rem" size="sm" onClick={handleClick}>
-              {show ? "Show":"Hide" }
+              {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
         </InputGroup>
@@ -169,13 +175,13 @@ const Signup = () => {
         <FormLabel>Confirm Password</FormLabel>
         <InputGroup>
           <Input
-            type={show ? "text" : "password"}
+            type={showConfirm ? "text" : "password"}
             placeholder="Confirm your Password"
             onChange={(e) => setConfirmpassword(e.target.value)}
           />
           <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" onClick={handleClick}>
-              {show ? "Hide" : "Show"}
+            <Button h="1.75rem" size="sm" onClick={handleConfirmClick}>
+              {showConfirm ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
         </InputGroup>

@@ -10,6 +10,25 @@ import { Avatar, Tooltip,Box } from '@chakra-ui/react'
 
 
 
+const AVATAR_COLORS = [
+  "#2B6CB0",
+  "#C53030",
+  "#2F855A",
+  "#B7791F",
+  "#6B46C1",
+  "#B83280",
+  "#2C7A7B",
+  "#C05621",
+];
+
+const getAvatarColor = (id = "") => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = id.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+};
+
 const ScrollableChat = ({ messages }) => {
     const { user } = ChatState();
    // console.log("Rendering ScrollableChat with messages: ", messages); // Add a log
@@ -29,6 +48,8 @@ const ScrollableChat = ({ messages }) => {
                   cursor="pointer"
                   name={m.sender.name}
                   src={m.sender.pic}
+                  bg={getAvatarColor(m.sender._id)}
+                  color="white"
                 />
               </Tooltip>
             )}

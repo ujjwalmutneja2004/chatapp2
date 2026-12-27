@@ -16,8 +16,8 @@ function ChatBox({fetchAgain,setFetchAgain}) {
   top={0}
   left={0}
   w={{ base: "100%", md: "69%" }} // Full width on mobile, 69% on desktop
-   h={{ base: "100vh", md: "100%" }} 
-  //h="100%"
+  h="100%"
+  overflow="hidden"
   zIndex={10} // Make sure it appears above MyChats
   // ...other props
    bg="white"

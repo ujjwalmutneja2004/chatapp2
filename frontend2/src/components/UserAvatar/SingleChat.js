@@ -24,8 +24,8 @@ const defaultOptions ={
 
 
 const ENDPOINT = process.env.REACT_APP_BASE_URL;
-var  selectedChatCompare;
-let socket=io();
+var selectedChatCompare;
+let socket;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   const { user, SelectedChat, setSelectedChat ,notification,setNotification} = ChatState();
@@ -84,12 +84,17 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
 
 ///It only runs once, right after the component is first rendered on the screen.
   useEffect(() => {
+    if (!user?._id) return;
     socket = io(ENDPOINT);
     socket.emit("setup", user);
     socket.on('connected', () => setsocketConnected(true));
-    socket.on('typing',()=>setIsTyping(true))
-    socket.on('stop typing',()=>setIsTyping(false))
-  }, []);
+    socket.on('typing', () => setIsTyping(true));
+    socket.on('stop typing', () => setIsTyping(false));
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user?._id]);
 
   useEffect(() => {
     fetchMessages();
@@ -144,21 +149,26 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   //console.log(notification,"...........")
-useEffect(()=>{
-  socket.on("message received", (newMessageReceived) => {
-   
-    if (!selectedChatCompare || selectedChatCompare._id !== newMessageReceived.chat._id) {
-      if(!notification.includes(newMessageReceived)){
-        setNotification([newMessageReceived,...notification])
-        setFetchAgain(!fetchAgain)//ftech all chats again
-      }
-     
-    } else {
-      setMessages([...messages, newMessageReceived]);
-    }
-  });
+  useEffect(() => {
+    if (!socket) return;
 
-})
+    const handleMessageReceived = (newMessageReceived) => {
+      if (!selectedChatCompare || selectedChatCompare._id !== newMessageReceived.chat._id) {
+        setNotification((prev) => {
+          if (prev.some((n) => n._id === newMessageReceived._id)) return prev;
+          return [newMessageReceived, ...prev];
+        });
+        setFetchAgain((prev) => !prev);
+      } else {
+        setMessages((prev) => [...prev, newMessageReceived]);
+      }
+    };
+
+    socket.on("message received", handleMessageReceived);
+    return () => {
+      socket.off("message received", handleMessageReceived);
+    };
+  }, [user?._id]);
  
 
   // Handle typing input

@@ -1,5 +1,4 @@
-
-/////////////////////maincode
+/////maincode
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Box } from '@chakra-ui/react';
@@ -10,33 +9,35 @@ import ChatBox from "../components/UserAvatar/ChatBox"
 import ChatBot from "../components/UserAvatar/Bot";
 
 const Chatpage = () => {
-   const { user }=ChatState();
-   //const {fetchAgain,setFetchAgain}=useState(false);
-   const [fetchAgain, setFetchAgain] = useState(false);
+  const { user } = ChatState();
+  //const {fetchAgain,setFetchAgain}=useState(false);
+  const [fetchAgain, setFetchAgain] = useState(false);
 
-    
-   return <div style={{width:"100%"}}>
-    {user && <SideDrawer/>}
-    <Box
-  position="relative"
-  display="flex"
-  flexDirection={{ base: "column", md: "row" }}
-  width="100%"
-  height="100vh" // or your preferred height
-  ml={0}
-  pb="5px"
-   overflowY="hidden" 
->
-      {user && (
-         <MyChats fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />)}
-      {user && (
-         <ChatBox  fetchAgain={fetchAgain} setFetchAgain={setFetchAgain}/>)}
+
+  return (
+    <Box position="fixed" inset={0} width="100vw" height="100vh" display="flex" flexDirection="column" overflow="hidden">
+      {user && <SideDrawer />}
+      <Box
+        position="relative"
+        display="flex"
+        flexDirection={{ base: "column", md: "row" }}
+        width="100%"
+        flex="1"
+        minH={0}
+        ml={0}
+        p="10px"
+        gap="10px"
+        overflow="hidden"
+      >
+        {user && (
+          <MyChats fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />)}
+        {user && (
+          <ChatBox fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />)}
+      </Box>
+
+      <ChatBot />
     </Box>
-
-    <Box>
-        <ChatBot />
-   </Box>
-   </div>;
+  );
 };
 
 export default Chatpage;

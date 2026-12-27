@@ -1,5 +1,5 @@
 import React from 'react'
-import { IconButton, useDisclosure ,Button,Image,Text} from '@chakra-ui/react'
+import { IconButton, useDisclosure, Button, Avatar, Text } from '@chakra-ui/react'
 import {ViewIcon } from "@chakra-ui/icons"
 
 import {
@@ -33,7 +33,7 @@ const ProfileModal = ({user ,children}) => {
 
 <Modal size="lg" isOpen={isOpen} onClose={onClose} isCentered >
         <ModalOverlay />
-        <ModalContent bg="white" height="410x" >
+        <ModalContent bg="white" minH="380px">
 
           <ModalHeader
             fontSize="40px"
@@ -48,19 +48,21 @@ const ProfileModal = ({user ,children}) => {
            flexDir="column"
            alignItems="center"
            justifyContent="space-between"
+           gap={4}
           >
-          <Image
-          borderRadius="full"
-          width="270px" // Set the width of the image
-          height="190px" // Set the height of the im
-          src={user.pic}
-          alt={user.name}
+          <Avatar
+            size="2xl"
+            name={user.name}
+            src={user.pic}
           />
           <Text
-           fontSize={{base:"28px",md:"30px"}}
+           fontSize={{ base: "18px", md: "22px" }}
            fontFamily="Work sans"
+           textAlign="center"
+           wordBreak="break-word"
+           px={2}
           >
-            Email:{user.email}
+            Email: {user.email}
           </Text>
            </ModalBody>
 

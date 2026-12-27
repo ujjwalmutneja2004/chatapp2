@@ -4,6 +4,7 @@ const asyncHandler = require("express-async-handler");
 const User = require('../models/userModel');
 const generateToken = require('../config/generateToken');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password, pic } = req.body;
@@ -85,4 +86,31 @@ const allUsers = asyncHandler(async (req, res) => {
     res.send(users);
 });
 
-module.exports = { registerUser, authUser, allUsers };
+const GUEST_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+const guestLogin = asyncHandler(async (req, res) => {
+    const suffix = crypto.randomBytes(3).toString("hex");
+    const user = await User.create({
+        name: `Guest_${suffix}`,
+        email: `guest_${suffix}@guest.local`,
+        password: crypto.randomBytes(16).toString("hex"),
+        isGuest: true,
+        expiresAt: new Date(Date.now() + GUEST_TTL_MS),
+    });
+
+    if (user) {
+        res.status(201).json({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            pic: user.pic,
+            isGuest: user.isGuest,
+            token: generateToken(user._id),
+        });
+    } else {
+        res.status(400);
+        throw new Error("Failed to create guest user");
+    }
+});
+
+module.exports = { registerUser, authUser, allUsers, guestLogin };

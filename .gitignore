@@ -8,3 +8,7 @@ frontend2/.env
 # Log files
 **/*.log
 
+# Python cache
+**/__pycache__/
+*.pyc
+

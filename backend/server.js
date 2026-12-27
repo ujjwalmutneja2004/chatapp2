@@ -14,8 +14,7 @@ dotenv.config();
 connectDB();
 const app = express();
 app.use(cors({
-    origin: "https://chatapp2-8nrb.vercel.app",
-    // origin: "http://localhost:3000", // 🔥 no trailing slash
+    origin: ["http://localhost:3000", "https://chatapp2-8nrb.vercel.app"],
     credentials: true
 }));
 app.use(express.json());
@@ -50,8 +49,7 @@ const server = app.listen(PORT, console.log(`Server started on port ${PORT}`));
 const io = require('socket.io')(server, {
     pingTimeout: 60000,
     cors: {
-        origin: "https://chatapp2-8nrb.vercel.app", // 🔥 no trailing slash
-        // origin: "http://localhost:3000", // 🔥 no trailing slash
+        origin: ["http://localhost:3000", "https://chatapp2-8nrb.vercel.app"],
         methods: ["GET", "POST"],
         credentials: true
     }

@@ -109,6 +109,10 @@ const SideDrawer=()=>{
     const logoutHandler=()=>{
         localStorage.removeItem("userInfo");
         localStorage.removeItem("authToken");
+        setUser(null);
+        setSelectedChat(false);
+        setChats([]);
+        setNotification([]);
         history.push("/");
     };
  
