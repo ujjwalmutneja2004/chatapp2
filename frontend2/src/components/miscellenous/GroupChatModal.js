@@ -12,7 +12,7 @@ import {
 import { ChatState } from '../../Context/ChatProvider';
 import axios from "axios"
 import UserListItem from '../UserAvatar/UserList'
-import { getSocket } from '../UserAvatar/SingleChat';;
+import { getSocket } from '../UserAvatar/SingleChat';
 import UserBadgeItem from '../UserAvatar/UserBadgeItem';
 import { Box } from '@chakra-ui/react';
 
