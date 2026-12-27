@@ -11,7 +11,8 @@ import {
   } from '@chakra-ui/react'
 import { ChatState } from '../../Context/ChatProvider';
 import axios from "axios"
-import UserListItem from '../UserAvatar/UserList';
+import UserListItem from '../UserAvatar/UserList'
+import { getSocket } from '../UserAvatar/SingleChat';;
 import UserBadgeItem from '../UserAvatar/UserBadgeItem';
 import { Box } from '@chakra-ui/react';
 
@@ -116,6 +117,7 @@ const Groupchatmodal = ({children}) => {
       );
       //new chat created added in list of chat
       setChats([data,...chats]);
+      getSocket()?.emit("group updated", data);
       onClose();
       toast({
         title:"New Group Chat Created",

@@ -108,6 +108,13 @@ io.on("connection", (socket) => {
 
     })
 
+    socket.on('group updated', (chat) => {
+        if (!chat || !chat.users) return;
+        chat.users.forEach((user) => {
+            socket.in(user._id).emit('group updated', chat);
+        });
+    });
+
 })
 
 //socket .join make a new room with id of that which is valid for that user only

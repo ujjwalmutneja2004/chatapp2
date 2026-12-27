@@ -21,6 +21,13 @@ const protect = asyncHandler(async (req, res, next) => {
             //find user and return it without password
             req.user = await User.findById(decoded.id).select("-password");
 
+            if (!req.user) {
+                return res.status(401).json({
+                    message: "Your account is deleted",
+                    accountDeleted: true,
+                });
+            }
+
             // Proceed to next middleware or route handler
             next();
         } catch (error) {

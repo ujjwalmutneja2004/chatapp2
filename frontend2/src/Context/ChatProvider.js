@@ -44,7 +44,7 @@
 // //     const navigate = useNavigate(); // Updated from useHistory
 
 // //     useEffect(() => {
-// //         const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+// //         const userInfo = getStoredUser();
 // //         setUser(userInfo);
 
 // //         if (!userInfo) {
@@ -79,7 +79,7 @@
 
 //     useEffect(() => {
 //         // Retrieving user information from local storage
-//         const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+//         const userInfo = getStoredUser();
         
 //         // If user info exists, set it to state
 //         setUser(userInfo);
@@ -107,6 +107,7 @@
 
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useHistory } from 'react-router-dom'; // Correct for v5
+import { getStoredUser } from '../config/authStorage';
 
 // Creating the ChatContext
 const ChatContext = createContext();
@@ -122,7 +123,7 @@ const ChatProvider = ({ children }) => {
 
     useEffect(() => {
         // Retrieving user information from local storage
-        const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+        const userInfo = getStoredUser();
         
         // If user info exists, set it to state
         setUser(userInfo);

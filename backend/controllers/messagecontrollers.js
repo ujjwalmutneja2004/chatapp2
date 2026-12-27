@@ -4,14 +4,17 @@ const User = require("../models/userModel");
 const Chat = require("../models/chatModel");
 
 const sendMessage = asyncHandler(async(req,res)=>{
-    const {content,chatId} = req.body;
-    if(!content || !chatId){
+    const { content, chatId, fileUrl, fileName, fileType } = req.body;
+    if((!content && !fileUrl) || !chatId){
         console.log("Invalid data passed into request");
         return res.sendStatus(400);
     }
     var newMessage = {
         sender: req.user._id,
-        content: content,
+        content: content || "",
+        fileUrl: fileUrl || "",
+        fileName: fileName || "",
+        fileType: fileType || "",
         chat: chatId,
     };
     try {

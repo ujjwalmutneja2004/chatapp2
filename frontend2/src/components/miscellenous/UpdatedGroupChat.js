@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Box, FormControl, IconButton, Input, useDisclosure } from '@chakra-ui/react';
+import { Box, FormControl, IconButton, Input, useDisclosure, Select, HStack } from '@chakra-ui/react';
 import { ViewIcon } from '@chakra-ui/icons';
 import {
   Modal,
@@ -16,6 +16,7 @@ import {
   
 } from '@chakra-ui/react';
 import UserListItem from '../UserAvatar/UserList';
+import { getSocket } from '../UserAvatar/SingleChat';
 import { ChatState } from '../../Context/ChatProvider';
 import UserBadgeItem from '../UserAvatar/UserBadgeItem';
 import axios from 'axios';
@@ -33,7 +34,59 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
   const [searchResult, setSearchResult] = useState([]);
   const [loading, setLoading] = useState(false);
   const [renameloading, setRenameloading] = useState(false);
+  const [newAdminId, setNewAdminId] = useState('');
   const toast = useToast();
+  const isOwner = SelectedChat?.groupAdmin?._id === user?._id;
+  const isCurrentUserAdmin =
+    isOwner || SelectedChat?.groupAdmins?.some((a) => a._id === user?._id);
+
+  const getMemberRole = (memberId) => {
+    if (SelectedChat?.groupAdmin?._id === memberId) return "Owner";
+    if (SelectedChat?.groupAdmins?.some((a) => a._id === memberId)) return "Admin";
+    return "";
+  };
+
+  const handleMakeAdmin = async () => {
+    if (!newAdminId) return;
+    try {
+      setLoading(true);
+      const config = {
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+        },
+      };
+      const { data } = await axios.put(
+        `${process.env.REACT_APP_BASE_URL}/api/chat/groupadmin`,
+        {
+          chatId: SelectedChat._id,
+          userId: newAdminId,
+        },
+        config
+      );
+      setSelectedChat(data);
+      getSocket()?.emit("group updated", data);
+      setFetchAgain(!fetchAgain);
+      setNewAdminId('');
+      toast({
+        title: "Group admin updated!",
+        status: "success",
+        duration: 4000,
+        isClosable: true,
+        position: "bottom",
+      });
+    } catch (error) {
+      toast({
+        title: "Error Occurred!",
+        description: error.response?.data?.message || "Failed to update admin",
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+        position: "bottom",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   const handleAddUser=async(user1)=>{
@@ -47,9 +100,9 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
         });
         return;
       }
-      if(SelectedChat.groupAdmin._id !== user._id){
+      if(!isCurrentUserAdmin){
         toast({
-          title: "Only admins can add users",
+          title: "Only owner or admins can add users",
           status:"error",
           duration:5000,
           isClosable: true,
@@ -73,6 +126,7 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
           userId: user1._id,
         }, config);
         setSelectedChat(data);
+        getSocket()?.emit("group updated", data);
         setFetchAgain(!fetchAgain);
         setLoading(false);
       } catch (error) {
@@ -185,10 +239,10 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
     return;
   }
 
-  // Only admin can remove others
-  if (user._id !== user1._id && user._id !== SelectedChat.groupAdmin._id) {
+  // Only owner or admin can remove others
+  if (user._id !== user1._id && !isCurrentUserAdmin) {
     toast({
-      title: "Only admins can remove other users",
+      title: "Only owner or admins can remove other users",
       status: "error",
       duration: 5000,
       isClosable: true,
@@ -229,6 +283,9 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
 
     // setFetchAgain(!fetchAgain); // refresh parent component
       user1._id === user._id ? setSelectedChat() : setSelectedChat(data);
+      if (user1._id !== user._id) {
+        getSocket()?.emit("group updated", data);
+      }
       setFetchAgain(!fetchAgain);
       fetchMessages();
       setLoading(false);
@@ -282,7 +339,9 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
           {SelectedChat.users.map((u) => (
             <UserBadgeItem 
             key={u._id} 
-            user={u} 
+            user={u}
+            role={getMemberRole(u._id)}
+            canRemove={isCurrentUserAdmin && u._id !== user._id && u._id !== SelectedChat.groupAdmin?._id}
             handleFunction={() => handleRemove(u)} />
           ))}
         </Box>
@@ -304,14 +363,46 @@ console.log("typeof fetchmessages:", typeof fetchMessages);
             Update
           </Button>
         </FormControl>
-        <FormControl>
-          <Input
-            placeholder="Add User to the group"
-            mb={1}
-            onChange={(e) => handleSearch(e.target.value)}
-          />
-
-        </FormControl>
+        {isCurrentUserAdmin && (
+          <>
+            <FormControl>
+              <Input
+                placeholder="Add User to the group"
+                mb={1}
+                onChange={(e) => handleSearch(e.target.value)}
+              />
+            </FormControl>
+            {isOwner &&
+              SelectedChat.users.filter((u) => getMemberRole(u._id) === "").length > 0 && (
+              <HStack mt={2} mb={2}>
+                <Select
+                  placeholder="Make a member Admin..."
+                  size="sm"
+                  value={newAdminId}
+                  onChange={(e) => setNewAdminId(e.target.value)}
+                >
+                  {SelectedChat.users
+                    .filter((u) => getMemberRole(u._id) === "")
+                    .map((u) => (
+                      <option key={u._id} value={u._id}>
+                        {u.name}
+                      </option>
+                    ))}
+                </Select>
+                <Button
+                  size="sm"
+                  colorScheme="teal"
+                  isDisabled={!newAdminId}
+                  isLoading={loading}
+                  onClick={handleMakeAdmin}
+                  flexShrink={0}
+                >
+                  Make Admin
+                </Button>
+              </HStack>
+            )}
+          </>
+        )}
         { loading ?(
           <Spinner size="lg" />
         ) :(

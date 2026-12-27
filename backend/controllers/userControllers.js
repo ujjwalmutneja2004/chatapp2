@@ -86,7 +86,7 @@ const allUsers = asyncHandler(async (req, res) => {
     res.send(users);
 });
 
-const GUEST_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const GUEST_TTL_MS = 5 * 60 * 1000; // 5 minutes (demo guest expiry)
 
 const guestLogin = asyncHandler(async (req, res) => {
     const suffix = crypto.randomBytes(3).toString("hex");

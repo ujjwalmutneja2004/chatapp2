@@ -156,17 +156,20 @@
 // export default MyChats
 
 import React, { useEffect, useState } from "react";
-import { Box, Button, Stack, Text, useToast } from "@chakra-ui/react";
+import { Box, Button, Stack, Text, useToast, HStack, IconButton } from "@chakra-ui/react";
 import axios from "axios";
 import { ChatState } from "../../Context/ChatProvider";
-import { AddIcon } from "@chakra-ui/icons";
+import { clearStoredUser, getStoredUser } from "../../config/authStorage";
+import { AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import ChatLoading1 from "./ChatLoading1";
 import { getSender } from "../../config/ChatLogics";
 import GroupChatModal from "../miscellenous/GroupChatModal";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const MyChats = ({ fetchAgain }) => {
   const [loggedUser, setLoggedUser] = useState();
-  const { selectedChat, setSelectedChat, user, chats, setChats } = ChatState();
+  const { selectedChat, setSelectedChat, user, setUser, chats, setChats, setNotification } = ChatState();
+  const history = useHistory();
   const toast = useToast();
 
   // Fetch Chats from Backend
@@ -186,6 +189,22 @@ const MyChats = ({ fetchAgain }) => {
       );
       setChats(data);
     } catch (error) {
+      if (error.response?.data?.accountDeleted) {
+        clearStoredUser();
+        setUser(null);
+        setSelectedChat(false);
+        setChats([]);
+        setNotification([]);
+        toast({
+          title: "Your account is deleted",
+          description: "Your guest session expired or account was removed. Please log in again.",
+          status: "warning",
+          duration: 5000,
+          isClosable: true,
+        });
+        history.push("/");
+        return;
+      }
       toast({
         title: "Error Occurred!",
         description: "Failed to Load Chats",
@@ -196,8 +215,38 @@ const MyChats = ({ fetchAgain }) => {
     }
   };
 
+  const handleDeleteChat = async (e, chatId) => {
+    e.stopPropagation();
+    try {
+      const config = {
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+        },
+      };
+      await axios.delete(`${process.env.REACT_APP_BASE_URL}/api/chat/${chatId}`, config);
+      setChats((prev) => prev.filter((c) => c._id !== chatId));
+      if (selectedChat?._id === chatId) {
+        setSelectedChat(false);
+      }
+      toast({
+        title: "Chat removed",
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: "Failed to remove chat",
+        description: error.response?.data?.message || error.message,
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    }
+  };
+
   useEffect(() => {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    const userInfo = getStoredUser();
     setLoggedUser(userInfo);
     fetchChats();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -258,7 +307,9 @@ const MyChats = ({ fetchAgain }) => {
       >
         {chats ? (
           <Stack>
-            {chats.map((chat) => (
+            {chats.map((chat) => {
+              const isDeletedPartner = !chat.isGroupChat && (!chat.users || chat.users.length < 2);
+              return (
               <Box
                 key={chat._id}
                 onClick={() => setSelectedChat(chat)}
@@ -269,21 +320,40 @@ const MyChats = ({ fetchAgain }) => {
                 py={2}
                 borderRadius="lg"
               >
-                <Text fontWeight="bold">
-                  {chat.isGroupChat
-                    ? chat.chatName
-                    : getSender(loggedUser, chat.users)}
-                </Text>
+                <HStack justify="space-between" align="center">
+                  <Text fontWeight="bold">
+                    {chat.isGroupChat
+                      ? chat.chatName
+                      : isDeletedPartner
+                        ? "Deleted User"
+                        : getSender(loggedUser, chat.users)}
+                  </Text>
+                  {isDeletedPartner && (
+                    <IconButton
+                      aria-label="Remove deleted user chat"
+                      icon={<DeleteIcon />}
+                      size="xs"
+                      colorScheme="red"
+                      variant="ghost"
+                      onClick={(e) => handleDeleteChat(e, chat._id)}
+                    />
+                  )}
+                </HStack>
                 {chat.latestMessage && (
-                  <Text fontSize="sm" color="gray.500">
-                    <b>{chat.latestMessage.sender.name}: </b>
-                    {chat.latestMessage.content.length > 50
-                      ? chat.latestMessage.content.substring(0, 50) + "..."
-                      : chat.latestMessage.content}
+                  <Text fontSize="sm" color={selectedChat?._id === chat._id ? "whiteAlpha.900" : "gray.500"}>
+                    <b>{chat.latestMessage.sender?.name || "Deleted User"}: </b>
+                    {chat.latestMessage.content
+                      ? (chat.latestMessage.content.length > 50
+                        ? chat.latestMessage.content.substring(0, 50) + "..."
+                        : chat.latestMessage.content)
+                      : chat.latestMessage.fileType === "image"
+                        ? "📷 Photo"
+                        : `📎 ${chat.latestMessage.fileName || "File"}`}
                   </Text>
                 )}
               </Box>
-            ))}
+              );
+            })}
           </Stack>
         ) : (
           <ChatLoading1 />

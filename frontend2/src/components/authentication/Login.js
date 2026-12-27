@@ -6,6 +6,7 @@ import { useToast } from "@chakra-ui/react";
 import axios from "axios";
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import { ChatState } from '../../Context/ChatProvider';
+import { setStoredUser } from '../../config/authStorage';
 // import {useHistory} from "react-router-dom"
 
 
@@ -38,8 +39,7 @@ const Login = () => {
         isClosable: true,
         position: "bottom",
       });
-      localStorage.setItem('userInfo', JSON.stringify(data));
-      localStorage.setItem('authToken', data.token);
+      setStoredUser(data, { isSessionOnly: true });
       setUser(data);
       setLoading(false);
       history.push('/chats');
@@ -95,8 +95,7 @@ const Login = () => {
         position: "bottom",
       });
       // console.log(data);
-      localStorage.setItem('userInfo', JSON.stringify(data));
-      localStorage.setItem('authToken', data.token); // Store the token
+      setStoredUser(data);
       setUser(data);
       setLoading(false);
       history.push('/chats')

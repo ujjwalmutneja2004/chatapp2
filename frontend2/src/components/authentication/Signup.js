@@ -4,6 +4,7 @@ import { useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import { ChatState } from '../../Context/ChatProvider';
+import { setStoredUser } from '../../config/authStorage';
 // import { useHistory } from 'react-router-dom';
 
 
@@ -124,8 +125,7 @@ const Signup = () => {
         isClosable: true,
         position: "bottom",
       });
-      localStorage.setItem('userInfo', JSON.stringify(data));
-      localStorage.setItem('authToken', data.token);
+      setStoredUser(data);
       setUser(data);
       setLoading(false);
       history.push("/chats")

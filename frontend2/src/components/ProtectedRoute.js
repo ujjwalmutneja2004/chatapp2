@@ -1,10 +1,10 @@
 // ProtectedRoute.js
 import React from "react";
 import { Route, Redirect } from "react-router-dom";
+import { getStoredUser } from "../config/authStorage";
 
 const ProtectedRoute = ({ component: Component, ...rest }) => {
-  const user = JSON.parse(localStorage.getItem("userInfo"));
-  console.log("ProtectedRoute - user:", user);
+  const user = getStoredUser();
 
   return (
     <Route

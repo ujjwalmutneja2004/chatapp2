@@ -1,6 +1,7 @@
-const asyncHandler=require("express-async-handler")
+const asyncHandler = require("express-async-handler")
 const Chat = require("../models/chatModel");
 const User = require("../models/userModel");
+const Message = require("../models/messageModel");
 const axios = require('axios');
 
 
@@ -17,15 +18,15 @@ const accessChat = asyncHandler(async (req, res) => {
     var isChat = await Chat.find({
         isGroupChat: false,
         $and: [
-        //current user logged in and the user id that we are provided with
-        //see req contain logged in user so req.user id means logged in user
+            //current user logged in and the user id that we are provided with
+            //see req contain logged in user so req.user id means logged in user
             { users: { $elemMatch: { $eq: req.user._id } } },
             { users: { $elemMatch: { $eq: userId } } },
         ],
         //populate with all info except password
         //populate user array just remove password
     }).populate("users", "-password").populate("latestMessage");
-   
+
     //popultae sender field
     isChat = await User.populate(isChat, {
         path: "latestMessage.sender",
@@ -51,24 +52,25 @@ const accessChat = asyncHandler(async (req, res) => {
             );
             //populate user array above
 
-        res.status(200).send(FullChat);
+            res.status(200).send(FullChat);
         } catch (error) {
             res.status(400);
-            throw new Error(error.message );
+            throw new Error(error.message);
         }
     }
 });
 
 
 
- // Fetch all chats where this user is involved
+// Fetch all chats where this user is involved
 const fetchChats = asyncHandler(async (req, res) => {
     try {
-       
+
         //as req contain login user
-        let chats=Chat.find({ users: { $elemMatch: { $eq: req.user._id } } })
+        let chats = await Chat.find({ users: { $elemMatch: { $eq: req.user._id } } })
             .populate("users", "-password")         // Populate users field excluding passwords
-            .populate("groupAdmin", "-password")    // Populate groupAdmin field (if applicable)
+            .populate("groupAdmin", "-password")    // Populate groupAdmin (Owner)
+            .populate("groupAdmins", "-password")   // Populate additional Admins
             .populate("latestMessage")              // Populate latestMessage field
             .sort({ updatedAt: -1 });               // Sort by most recent
 
@@ -84,116 +86,188 @@ const fetchChats = asyncHandler(async (req, res) => {
         res.status(400).send({ message: error.message });
 
     }
-    });
-      
+});
 
 
-const createGroupChat=asyncHandler(async(req,res)=>{
-    if(!req.body.users||!req.body.name){
-        return res.status(400).send({message: "please fill all fields"});
+
+const createGroupChat = asyncHandler(async (req, res) => {
+    if (!req.body.users || !req.body.name) {
+        return res.status(400).send({ message: "please fill all fields" });
     }
     //from frontend details will go in stringify format in backend it will parse to amke object
-    var users=JSON.parse(req.body.users);
+    var users = JSON.parse(req.body.users);
 
-    if(users.length < 2){
+    if (users.length < 2) {
         return res
-        .status(400)
-        .send("More than 2 users are required ")
+            .status(400)
+            .send("More than 2 users are required ")
     }
 
     //pushing currentlu login user as well
     users.push(req.user);
-    try{
-        const groupChat=await Chat.create({
-            chatName:req.body.name,
+    try {
+        const groupChat = await Chat.create({
+            chatName: req.body.name,
             // this is array
-            users:users,
-            isGroupChat:true,
-            groupAdmin:req.user
+            users: users,
+            isGroupChat: true,
+            groupAdmin: req.user
         });
 
-        const fullGroupChat=await Chat.findOne({_id:groupChat._id})
-        .populate("users","-password")
-        .populate("groupAdmin","-password")
+        const fullGroupChat = await Chat.findOne({ _id: groupChat._id })
+            .populate("users", "-password")
+            .populate("groupAdmin", "-password")
+            .populate("groupAdmins", "-password")
         res.status(200).json(fullGroupChat);
-        }catch(error){
+    } catch (error) {
         res.status(400);
         throw new Error(error.message);
     }
 
 })
 
-const renameGroup=asyncHandler(async(req,res)=>{
-    const { chatId,chatName }=req.body;
+const renameGroup = asyncHandler(async (req, res) => {
+    const { chatId, chatName } = req.body;
 
-    const updatedChat=await Chat.findByIdAndUpdate(
+    const updatedChat = await Chat.findByIdAndUpdate(
         chatId,
         {
             //if key value same like below we can write chatName
-            chatName:chatName,
+            chatName: chatName,
         },
         {
-            new:true,
+            new: true,
         }
     )
-        .populate("users","-password")
-        .populate("groupAdmin","-password");
+        .populate("users", "-password")
+        .populate("groupAdmin", "-password")
+        .populate("groupAdmins", "-password");
 
-        if(!updatedChat){
-            res.status(404);
-            throw new Error("chat not found")
-        }
-        else{
-            res.json(updatedChat);
-        }
+    if (!updatedChat) {
+        res.status(404);
+        throw new Error("chat not found")
+    }
+    else {
+        res.json(updatedChat);
+    }
 });
 
-const addToGroup=asyncHandler( async(req,res)=>{
-    const { chatId,userId } =req.body;
+const isOwnerOrAdmin = (chat, userId) => {
+    const uid = userId.toString();
+    if (chat.groupAdmin && chat.groupAdmin.toString() === uid) return true;
+    return (chat.groupAdmins || []).some((a) => a.toString() === uid);
+};
 
-    const added=await Chat.findByIdAndUpdate(chatId,{
-        $push:{users:userId},
+const addToGroup = asyncHandler(async (req, res) => {
+    const { chatId, userId } = req.body;
+    const chat = await Chat.findById(chatId);
+    if (!chat) {
+        res.status(404);
+        throw new Error("Chat Not Found");
+    }
+    if (!isOwnerOrAdmin(chat, req.user._id)) {
+        res.status(403);
+        throw new Error("Only group owner or admins can add users");
+    }
+
+    const added = await Chat.findByIdAndUpdate(chatId, {
+        $addToSet: { users: userId },
     },
-    {new:true}
- )
-  .populate("users","-password")
-  .populate("groupAdmin","-password")
+        { new: true }
+    )
+        .populate("users", "-password")
+        .populate("groupAdmin", "-password")
+        .populate("groupAdmins", "-password")
 
-  if(!added){
-    res.status(404);
-    throw new Error("Chat Not Found")
-  }
-  else{
     res.json(added);
-  }
-
-
 });
 
-const removeFromGroup=asyncHandler(async (req,res)=>{
-    const {chatId,userId}=req.body;
+const removeFromGroup = asyncHandler(async (req, res) => {
+    const { chatId, userId } = req.body;
+    const chat = await Chat.findById(chatId);
+    if (!chat) {
+        res.status(404);
+        throw new Error("Chat Not Found");
+    }
+    const isOwner = chat.groupAdmin && chat.groupAdmin.toString() === req.user._id.toString();
+    const isAdmin = isOwnerOrAdmin(chat, req.user._id);
+    const isSelf = userId.toString() === req.user._id.toString();
 
-    const removed=await Chat.findByIdAndUpdate(
+    if (chat.groupAdmin && userId.toString() === chat.groupAdmin.toString() && !isSelf) {
+        res.status(403);
+        throw new Error("Group owner cannot be removed");
+    }
+    if (!isAdmin && !isSelf) {
+        res.status(403);
+        throw new Error("Only group owner or admins can remove other users");
+    }
+    if (isSelf && isOwner) {
+        res.status(400);
+        throw new Error("Group owner cannot leave without deleting the group");
+    }
+
+    const removed = await Chat.findByIdAndUpdate(
         chatId,
         {
-            $pull:{users:userId}
+            $pull: { users: userId, groupAdmins: userId }
         },
-        {new:true}
+        { new: true }
     )
-    .populate("users","-password")
-    .populate("groupAdmin","-password")
+        .populate("users", "-password")
+        .populate("groupAdmin", "-password")
+        .populate("groupAdmins", "-password")
 
-    if(!removed){
-        res.status(404);
-        throw new Error("Chat Not Found")
-    }
-    else{
-        res.json(removed);
-    }
-
+    res.json(removed);
 })
 
+const makeGroupAdmin = asyncHandler(async (req, res) => {
+    const { chatId, userId } = req.body;
+    const chat = await Chat.findById(chatId);
+    if (!chat) {
+        res.status(404);
+        throw new Error("Chat Not Found");
+    }
+    if (chat.groupAdmin.toString() !== req.user._id.toString()) {
+        res.status(403);
+        throw new Error("Only group owner can promote members to admin");
+    }
+    const isMember = chat.users.some((u) => u.toString() === userId.toString());
+    if (!isMember) {
+        res.status(400);
+        throw new Error("User must be a member of the group");
+    }
 
-module.exports = { accessChat, fetchChats ,createGroupChat, renameGroup,addToGroup,removeFromGroup};
+    const updated = await Chat.findByIdAndUpdate(
+        chatId,
+        { $addToSet: { groupAdmins: userId } },
+        { new: true }
+    )
+        .populate("users", "-password")
+        .populate("groupAdmin", "-password")
+        .populate("groupAdmins", "-password");
+
+    res.json(updated);
+});
+
+
+const deleteChat = asyncHandler(async (req, res) => {
+    const chat = await Chat.findById(req.params.chatId);
+    if (!chat) {
+        res.status(404);
+        throw new Error("Chat Not Found");
+    }
+
+    const isMember = chat.users.some((u) => u.toString() === req.user._id.toString());
+    if (!isMember) {
+        res.status(403);
+        throw new Error("Not authorized to delete this chat");
+    }
+
+    await Message.deleteMany({ chat: chat._id });
+    await Chat.findByIdAndDelete(chat._id);
+    res.json({ message: "Chat deleted", chatId: chat._id });
+});
+
+module.exports = { accessChat, fetchChats, createGroupChat, renameGroup, addToGroup, removeFromGroup, deleteChat, makeGroupAdmin };
 //module.exports = { accessChat, fetchChats};
 

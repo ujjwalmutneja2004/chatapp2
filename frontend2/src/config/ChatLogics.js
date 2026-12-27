@@ -16,37 +16,39 @@ export const getSenderFull=(loggedUser,users)=>{
     return users[0]._id===loggedUser._id?users[1]:users[0];
 };
 
+const getSenderKey = (m) => m?.sender?._id || "deleted";
+
 export const isSameSender=(messages,m,i,userId)=>{
   return(
-    //means i does not proceed array length and jo current message ha uska sender and last message ka sender same to nhi and current message is from another user and message is not undefienes
-    i<messages.length-1 && (messages[i+1].sender._id!==m.sender._id || messages[i+1].sender._id===undefined)&&messages[i].sender._id!==userId
+    i<messages.length-1 &&
+    getSenderKey(messages[i+1])!==getSenderKey(m) &&
+    getSenderKey(m)!==userId
   );
 };
 
-
-//logic is leave logged in and return other one
 export const isLastMessage=(messages,m,i,userId)=>{
   return(
-    //means i does not proceed array length and jo current message ha uska sender and last message ka sender same to nhi and current message is from another user and message is not undefienes
-    i===messages.length-1 && messages[messages.length-1].sender._id !==userId&& messages[messages.length-1].sender._id
+    i===messages.length-1 &&
+    getSenderKey(messages[messages.length-1])!==userId
   );
 };
 
 export const isSameSenderMargin=(messages,m,i,userId)=>{
+  const currKey = getSenderKey(m);
   if(
     i<messages.length-1 &&
-    messages[i+1].sender._id===m.sender._id &&
-    messages[i].sender._id!==userId
+    getSenderKey(messages[i+1])===currKey &&
+    currKey!==userId
   )
     return 36;
   else if(
-    (i<messages.length-1 && messages[i+1].sender._id!==m.sender._id && messages[i].sender._id!==userId) ||
-    (i===messages.length-1 && messages[i].sender._id!==userId)
+    (i<messages.length-1 && getSenderKey(messages[i+1])!==currKey && currKey!==userId) ||
+    (i===messages.length-1 && currKey!==userId)
   )
     return 0;
   else return "auto";
 };
 
 export const isSameUser=(messages,m,i)=>{
-  return i>0&& messages[i-1].sender._id===m.sender._id;
+  return i>0 && getSenderKey(messages[i-1])===getSenderKey(m);
 }

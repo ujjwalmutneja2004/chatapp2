@@ -17,6 +17,10 @@ const chatModel = mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
     },
+    groupAdmins: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+    }],
 },
 //if new chat added timestamp is going to add
     {

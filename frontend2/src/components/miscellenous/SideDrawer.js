@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react'
 // import { Toast } from '@chakra-ui/react';
 import { Avatar } from '@chakra-ui/react'
 import { BellIcon, ChevronDownIcon } from '@chakra-ui/icons'
+import { AiOutlineRobot } from 'react-icons/ai';
 import { getSender } from '../../config/ChatLogics';
 import {
   Menu,
@@ -15,6 +16,7 @@ import {
 } from '@chakra-ui/react'
 
 import { ChatState } from '../../Context/ChatProvider';
+import { clearStoredUser, getStoredUser } from '../../config/authStorage';
 import { useToast } from '@chakra-ui/react';
 import UserListItem from '../UserAvatar/UserList';
 import ProfileModal from './ProfileModal';
@@ -48,9 +50,9 @@ const SideDrawer = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   useEffect(() => {
-    const storedUserInfo = localStorage.getItem("userInfo");
-    if (storedUserInfo) {
-      setUser(JSON.parse(storedUserInfo)); // Update the user context with the stored data
+    const storedUser = getStoredUser();
+    if (storedUser) {
+      setUser(storedUser);
     }
   }, [setUser]);
 
@@ -101,8 +103,7 @@ const SideDrawer = () => {
 
 
   const logoutHandler = () => {
-    localStorage.removeItem("userInfo");
-    localStorage.removeItem("authToken");
+    clearStoredUser();
     setUser(null);
     setSelectedChat(false);
     setChats([]);
@@ -184,7 +185,17 @@ const SideDrawer = () => {
         </Text>
 
 
-        <div>
+        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <Button
+            display={{ base: "flex", md: "none" }}
+            size="sm"
+            variant="ghost"
+            p={1}
+            onClick={() => window.dispatchEvent(new Event("open-chatbot"))}
+            aria-label="Open Chatbot"
+          >
+            <AiOutlineRobot size="22px" color="#3182CE" />
+          </Button>
           <Menu>
             <MenuButton p={1}>
               <NotificationBadge

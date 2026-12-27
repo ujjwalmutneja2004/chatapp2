@@ -6,7 +6,7 @@ const userSchema = mongoose.Schema(
     email: { type: String, required: true ,unique: true },
     password: { type: String, required: true },
         pic: {
-            type: String, default: "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg", 
+            type: String, default: "", 
     },
     isGuest: { type: Boolean, default: false },
     // MongoDB TTL index: auto-deletes guest accounts once expiresAt passes (normal users omit this field)
@@ -20,8 +20,8 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 
 //.pre measn before saving and next is middleware
 userSchema.pre("save", async function (next) {
-    if (!this.isModified) {
-        next();
+    if (!this.isModified("password")) {
+        return next();
     }
    
     //encryption

@@ -4,9 +4,11 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Box, Button, Input, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerContent, DrawerCloseButton, useDisclosure } from "@chakra-ui/react";
 import { AiOutlineRobot } from "react-icons/ai";
+import { ChatState } from "../../Context/ChatProvider";
 
 const ChatBot = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { SelectedChat } = ChatState();
   const [sessionId, setSessionId] = useState(null); // Store session ID
   const [messages, setMessages] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
@@ -74,12 +76,18 @@ const ChatBot = () => {
     setUserInput(suggestion);
   };
 
+  useEffect(() => {
+    const handleOpenBot = () => onOpen();
+    window.addEventListener("open-chatbot", handleOpenBot);
+    return () => window.removeEventListener("open-chatbot", handleOpenBot);
+  }, [onOpen]);
+
   return (
     <>
       {!isOpen && (<Box
         position="fixed"
-        bottom="20px"
-        right="20px"
+        bottom="24px"
+        left="24px"
         zIndex="9999"
         borderRadius="50%"
         bg="blue.500"
@@ -88,7 +96,7 @@ const ChatBot = () => {
         cursor="pointer"
         boxShadow="lg"
         onClick={onOpen}
-        display="flex"
+        display={{ base: SelectedChat ? "none" : "flex", md: "flex" }}
         justifyContent="center"
         alignItems="center"
         _hover={{ bg: "blue.600" }}
