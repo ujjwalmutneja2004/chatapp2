@@ -34,7 +34,7 @@ export default function Example() {
             "A developer’s mind is like a puzzle—every problem is a new challenge to solve, and the code is the key!" 💻
           </p>
         </div>
-        <ul role="list" className="grid gap-x-10 gap-y-16 sm:grid-cols-2 sm:gap-y-20 xl:col-span-2"> {/* Adjusted gaps */}
+        <ul className="grid gap-x-10 gap-y-16 sm:grid-cols-2 sm:gap-y-20 xl:col-span-2"> {/* Adjusted gaps */}
           {people.map((person) => (
             <li key={person.name}>
               <div className="flex items-center gap-x-8"> {/* Increased gap */}

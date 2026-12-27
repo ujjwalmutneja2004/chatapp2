@@ -1,10 +1,10 @@
-import { position, Tooltip } from '@chakra-ui/react';
+import { Tooltip } from '@chakra-ui/react';
 import { Box, Text } from '@chakra-ui/react';
 import { Button } from '@chakra-ui/react';
 import axios from 'axios';
 import React, { useState, useEffect } from 'react'
 // import { Toast } from '@chakra-ui/react';
-import { Avatar, AvatarBadge, AvatarGroup } from '@chakra-ui/react'
+import { Avatar } from '@chakra-ui/react'
 import { BellIcon, ChevronDownIcon } from '@chakra-ui/icons'
 import { getSender } from '../../config/ChatLogics';
 import {
@@ -12,10 +12,6 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
-  MenuItemOption,
-  MenuGroup,
-  MenuOptionGroup,
-  MenuDivider,
 } from '@chakra-ui/react'
 
 import { ChatState } from '../../Context/ChatProvider';
@@ -25,11 +21,9 @@ import ProfileModal from './ProfileModal';
 import {
   Drawer,
   DrawerBody,
-  DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
   DrawerContent,
-  DrawerCloseButton,
   useDisclosure,
   Input
 } from '@chakra-ui/react'
@@ -283,40 +277,3 @@ const SideDrawer = () => {
 };
 
 export default SideDrawer;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-///the above same code i have written to debug error
-
-
-{/* <MenuList pl={2}>
-  {(!notification || notification.length === 0) ? (
-    'No New Message'
-  ) : (
-    notification.map((notif) => (
-      <MenuItem
-        key={notif._id}
-        onClick={() => {
-          setSelectedChat(notif.chat);
-          setNotification(notification.filter((n) => n !== notif));
-        }}
-      >
-        {notif.chat.isGroupChat
-          ? `New Message in ${notif.chat.chatName}`
-          : `New Message from ${getSender(user, notif.chat.users)}`}
-      </MenuItem>
-    ))
-  )}
-</MenuList>
- */}

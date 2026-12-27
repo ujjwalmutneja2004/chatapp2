@@ -1,6 +1,5 @@
 import React from 'react'
-import { Skeleton, SkeletonCircle, SkeletonText } from '@chakra-ui/react'
-import { Stack, HStack, VStack } from '@chakra-ui/react'
+import { Skeleton, Stack } from '@chakra-ui/react'
 const ChatLoading1 = () => {
   return (
     <Stack>

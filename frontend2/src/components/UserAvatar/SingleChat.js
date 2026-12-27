@@ -28,7 +28,7 @@ var selectedChatCompare;
 let socket;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
-  const { user, SelectedChat, setSelectedChat ,notification,setNotification} = ChatState();
+  const { user, SelectedChat, setSelectedChat, setNotification } = ChatState();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [newMessage, setNewMessage] = useState('');
@@ -94,6 +94,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     return () => {
       socket.disconnect();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?._id]);
 
   useEffect(() => {
@@ -168,6 +169,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     return () => {
       socket.off("message received", handleMessageReceived);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?._id]);
  
 

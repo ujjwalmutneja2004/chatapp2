@@ -200,6 +200,7 @@ const MyChats = ({ fetchAgain }) => {
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     setLoggedUser(userInfo);
     fetchChats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchAgain]); // Re-fetch when `fetchAgain` changes
 
   return (

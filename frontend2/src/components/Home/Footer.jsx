@@ -1,9 +1,3 @@
-const links = [
-  { name: 'About Us', href: '#' },
-  { name: 'Careers', href: '#' },
-  { name: 'Privacy Policy', href: '#' },
-  { name: 'Contact Support', href: '#' },
-];
 const stats = [
   { name: 'Active Users Worldwide', value: '1M+' },
   { name: 'Messages Sent Daily', value: '10M+' },

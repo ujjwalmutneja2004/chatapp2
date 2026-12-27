@@ -1,6 +1,5 @@
 /////maincode
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState } from 'react';
 import { Box } from '@chakra-ui/react';
 import { ChatState } from '../Context/ChatProvider';
 import SideDrawer from "../components/miscellenous/SideDrawer"

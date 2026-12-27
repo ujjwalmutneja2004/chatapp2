@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 // import ScrollableFeed from 'react-Scrollable-Feed'
 import ScrollToBottom from 'react-scroll-to-bottom';
 import { isLastMessage, isSameSender, isSameSenderMargin, isSameUser } from '../../config/ChatLogics'
 import { ChatState } from '../../Context/ChatProvider'
-import { Avatar, Tooltip,Box } from '@chakra-ui/react'
+import { Avatar, Tooltip } from '@chakra-ui/react'
 
 
 

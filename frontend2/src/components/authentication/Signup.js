@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { VStack, FormControl, FormLabel, Input, InputGroup, InputRightElement, Button, position } from '@chakra-ui/react';
+import { VStack, FormControl, FormLabel, Input, InputGroup, InputRightElement, Button } from '@chakra-ui/react';
 import { useToast } from '@chakra-ui/react';
 import axios from 'axios';
-import { useAnimation } from 'framer-motion';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import { ChatState } from '../../Context/ChatProvider';
 // import { useHistory } from 'react-router-dom';
@@ -40,7 +39,7 @@ const Signup = () => {
       
       return;
     }
-    if (pics.type == "image/jpeg" || pics.type == "image/png") {
+    if (pics.type === "image/jpeg" || pics.type === "image/png") {
       const data = new FormData();
       data.append("file", pics);
       data.append("upload_preset", "chat app");
